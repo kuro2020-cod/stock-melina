@@ -1,0 +1,11 @@
+node_modules/
+.env
+frontend/dist/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+*.log
+scripts/servidor.log
+.vscode/
+.idea/
