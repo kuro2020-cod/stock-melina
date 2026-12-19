@@ -10,6 +10,16 @@ export function fechaLocalISO(d = new Date()) {
   }).format(d instanceof Date ? d : new Date(d));
 }
 
+/** Suma días a una fecha YYYY-MM-DD (calendario, sin TZ). */
+export function sumarDiasISO(iso, dias) {
+  const raw = String(iso || '');
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  dt.setUTCDate(dt.getUTCDate() + Number(dias || 0));
+  return dt.toISOString().slice(0, 10);
+}
+
 /**
  * Normaliza cualquier valor de fecha (Date de pg, ISO, YYYY-MM-DD) a 'YYYY-MM-DD'.
  * Evita errores tipo: date «Tue Aug 18».

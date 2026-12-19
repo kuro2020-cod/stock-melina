@@ -14,6 +14,17 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Vencidos y próximos a vencer (antes de rutas con :id)
+router.get('/vencimientos', async (req, res) => {
+  try {
+    const dias = req.query.dias;
+    const data = await Producto.getProximosVencimientos({ dias });
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Productos con stock bajo (antes de rutas con :id)
 router.get('/stock/bajo', async (req, res) => {
   try {

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { productosAPI, ventasAPI, promocionesAPI, incidenciasAPI, fiadosAPI, cajaAPI } from '../services/api'
+import { productosAPI, ventasAPI, promocionesAPI, incidenciasAPI, fiadosAPI, cajaAPI, mercadopagoAPI } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import { useCarrito } from '../context/CarritoContext'
 import InicioCajaModal from '../components/InicioCajaModal'
-import ConfirmarTransferenciaSupervielleModal from '../components/ConfirmarTransferenciaSupervielleModal'
+import VerificarTransferenciaMpModal from '../components/VerificarTransferenciaMpModal'
+import CobrarQrMpModal from '../components/CobrarQrMpModal'
 import CobrarVentaModal from '../components/CobrarVentaModal'
 import ElegirPromoProductoModal from '../components/ElegirPromoProductoModal'
 import {
@@ -180,8 +181,10 @@ const Ventas = () => {
   const [mostrarSugerencias, setMostrarSugerencias] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  /** Payload listo + monto transferencia: se confirma tras verificar en Supervielle. */
+  /** Payload listo + monto transferencia: se confirma tras verificar MP / cobro QR. */
   const [verifTransferencia, setVerifTransferencia] = useState(null)
+  /** Si hay POS configurado, usar cobro QR con monto; si no, modal de verificación. */
+  const [mpQrCobroDisponible, setMpQrCobroDisponible] = useState(false)
   const [showCobrarModal, setShowCobrarModal] = useState(false)
   const [metodoPago, setMetodoPago] = useState('')
   const [pagoCombinado, setPagoCombinado] = useState(false)
@@ -405,6 +408,21 @@ const Ventas = () => {
     loadProductos()
     loadPromociones()
   }, [loadProductos, loadPromociones])
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const { data } = await mercadopagoAPI.estado()
+        if (!cancelled) setMpQrCobroDisponible(Boolean(data?.qr_cobro_configurado))
+      } catch {
+        if (!cancelled) setMpQrCobroDisponible(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   /** Recargar catálogo si la pestaña estuvo abierta mucho tiempo (evita nombres viejos en memoria). */
   useEffect(() => {
@@ -2043,7 +2061,7 @@ const Ventas = () => {
       if (payMetodo === 'transferencia') montoTransferencia = totalRed
     }
 
-    // Si hay transferencia, mostrar datos de Supervielle antes de registrar.
+    // Si hay transferencia, verificar cobro en Mercado Pago antes de registrar.
     if (montoTransferencia > 0.009) {
       setVerifTransferencia({ payload, montoEsperado: montoTransferencia })
       return
@@ -2094,17 +2112,28 @@ const Ventas = () => {
         />
       )}
 
-      {verifTransferencia && (
-        <ConfirmarTransferenciaSupervielleModal
-          montoEsperado={verifTransferencia.montoEsperado}
-          confirming={submitting}
-          onCancel={() => {
-            if (submitting) return
-            setVerifTransferencia(null)
-          }}
-          onConfirm={() => ejecutarRegistroVenta(verifTransferencia.payload)}
-        />
-      )}
+      {verifTransferencia &&
+        (mpQrCobroDisponible ? (
+          <CobrarQrMpModal
+            montoEsperado={verifTransferencia.montoEsperado}
+            confirming={submitting}
+            onCancel={() => {
+              if (submitting) return
+              setVerifTransferencia(null)
+            }}
+            onConfirm={() => ejecutarRegistroVenta(verifTransferencia.payload)}
+          />
+        ) : (
+          <VerificarTransferenciaMpModal
+            montoEsperado={verifTransferencia.montoEsperado}
+            confirming={submitting}
+            onCancel={() => {
+              if (submitting) return
+              setVerifTransferencia(null)
+            }}
+            onConfirm={() => ejecutarRegistroVenta(verifTransferencia.payload)}
+          />
+        ))}
 
       {toast && (
         <div
@@ -2703,8 +2732,8 @@ const Ventas = () => {
               El carrito está vacío. Busque o escanee productos para agregarlos.
             </div>
           ) : (
-            <div className="flex flex-col lg:flex-row lg:items-stretch">
-              <div className="lg:w-[48%] xl:w-[45%] min-w-0 divide-y divide-gray-100 max-h-[min(70vh,640px)] overflow-y-auto">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:max-h-[min(70vh,640px)]">
+              <div className="order-2 lg:order-1 lg:w-[48%] xl:w-[45%] min-w-0 divide-y divide-gray-100 max-h-[min(50vh,420px)] lg:max-h-[min(70vh,640px)] overflow-y-auto">
                 {cart.map((line) => {
                   const lineId = idLineaCarrito(line)
                   const esCobroFiado = Boolean(line.es_cobro_fiado)
@@ -2920,7 +2949,7 @@ const Ventas = () => {
                 })}
                 </div>
 
-                <aside className="border-t lg:border-t-0 lg:border-l border-gray-200 bg-gray-50 p-5 sm:p-6 w-full lg:w-[52%] xl:w-[55%] flex flex-col gap-4">
+                <aside className="order-1 lg:order-2 border-b lg:border-b-0 lg:border-t-0 lg:border-l border-gray-200 bg-gray-50 p-5 sm:p-6 w-full lg:w-[52%] xl:w-[55%] flex flex-col gap-4 lg:sticky lg:top-0 shrink-0">
                   <div className="text-center py-2">
                     <p className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-slate-400">
                       Total a pagar
@@ -2935,7 +2964,7 @@ const Ventas = () => {
                       {fmtMoney(total)}
                     </p>
                   </div>
-                  <div className="mt-auto grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       disabled={cart.length === 0 || submitting}

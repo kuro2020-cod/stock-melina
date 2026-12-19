@@ -173,6 +173,22 @@ const initDatabase = async () => {
       ADD COLUMN IF NOT EXISTS pagador_nombre VARCHAR(255)
     `);
 
+    await query(`
+      CREATE TABLE IF NOT EXISTS transferencias_recibidas (
+        id SERIAL PRIMARY KEY,
+        monto NUMERIC(14, 2) NOT NULL CHECK (monto > 0),
+        pagador_nombre VARCHAR(255),
+        registrado_por VARCHAR(255),
+        usuario_id INTEGER REFERENCES usuario(id),
+        fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_transferencias_recibidas_fecha
+        ON transferencias_recibidas(fecha DESC)
+    `);
+
     // Permitir tipo 'baja' (vencimiento, rotura, etc.) sin contar como venta
     await query(`
       DO $$
@@ -216,6 +232,20 @@ const initDatabase = async () => {
     await query(`
       ALTER TABLE productos
       ADD COLUMN IF NOT EXISTS no_controla_stock BOOLEAN NOT NULL DEFAULT FALSE
+    `);
+    await query(`
+      ALTER TABLE productos
+      ADD COLUMN IF NOT EXISTS no_verifica_vencimiento BOOLEAN NOT NULL DEFAULT FALSE
+    `);
+    await query(`
+      ALTER TABLE productos
+      ADD COLUMN IF NOT EXISTS fecha_vencimiento DATE
+    `);
+    await query(`
+      UPDATE productos
+      SET no_verifica_vencimiento = TRUE
+      WHERE fecha_vencimiento IS NULL
+        AND no_verifica_vencimiento = FALSE
     `);
     await query(`
       UPDATE productos

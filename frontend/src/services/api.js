@@ -27,7 +27,10 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401) {
       const url = (err.config?.url || '').toString()
-      if (!url.includes('/auth/login')) {
+      if (
+        !url.includes('/auth/login') &&
+        !url.includes('/mercadopago')
+      ) {
         localStorage.removeItem('auth')
         if (window.location.pathname !== '/login') {
           window.location.href = '/login'
@@ -52,7 +55,8 @@ export const productosAPI = {
   create: (data) => api.post('/productos', data),
   update: (id, data) => api.put(`/productos/${id}`, data),
   delete: (id) => api.delete(`/productos/${id}`),
-  getLowStock: () => api.get('/productos/stock/bajo')
+  getLowStock: () => api.get('/productos/stock/bajo'),
+  getVencimientos: (params) => api.get('/productos/vencimientos', { params })
 }
 
 export const categoriasAPI = {
@@ -198,9 +202,18 @@ export const fiadosAPI = {
   pagoParcial: (data) => api.post('/fiados/pago-parcial', data)
 }
 
-export const supervielleAPI = {
-  estado: () => api.get('/supervielle/estado'),
-  movimientos: (params) => api.get('/supervielle/movimientos', { params })
+export const mercadopagoAPI = {
+  estado: () => api.get('/mercadopago/estado'),
+  movimientos: (params) =>
+    api.get('/mercadopago/movimientos', {
+      params,
+      timeout: 60000
+    }),
+  crearOrdenQr: (data) => api.post('/mercadopago/qr/orden', data, { timeout: 30000 }),
+  consultarOrdenQr: (id) =>
+    api.get(`/mercadopago/qr/orden/${encodeURIComponent(id)}`, { timeout: 20000 }),
+  cancelarOrdenQr: (id) =>
+    api.post(`/mercadopago/qr/orden/${encodeURIComponent(id)}/cancel`, {}, { timeout: 20000 })
 }
 
 export const asistenteAPI = {

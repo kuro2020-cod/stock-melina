@@ -7,5 +7,9 @@ frontend/dist/
 .DS_Store
 *.log
 scripts/servidor.log
+scripts/tunel-config.txt
+scripts/tunel-url.txt
+scripts/tunel.log
+scripts/bin/
 .vscode/
 .idea/

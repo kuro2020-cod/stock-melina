@@ -26,7 +26,8 @@ import Fiados from './pages/Fiados'
 import Faltantes from './pages/Faltantes'
 import PrestamosEnvases from './pages/PrestamosEnvases'
 import Asistente from './pages/Asistente'
-import Supervielle from './pages/Supervielle'
+import MercadoPago from './pages/MercadoPago'
+import Vencimientos from './pages/Vencimientos'
 import LoadingScreen from './components/ui/LoadingScreen'
 
 function AppRoutes() {
@@ -121,9 +122,10 @@ function AppRoutes() {
         <Route path="/ingresos-efectivo" element={<IngresosEfectivo />} />
         <Route path="/fiados" element={<Fiados />} />
         <Route path="/faltantes" element={<Faltantes />} />
+        <Route path="/vencimientos" element={<Vencimientos />} />
         <Route path="/prestamos-envases" element={<PrestamosEnvases />} />
-        <Route path="/supervielle" element={<Supervielle />} />
-        <Route path="/mercadopago" element={<Navigate to="/supervielle" replace />} />
+        <Route path="/mercadopago" element={<MercadoPago />} />
+        <Route path="/supervielle" element={<Navigate to="/mercadopago" replace />} />
         <Route path="/cierre-caja" element={<CierreCaja />} />
         <Route
           path="/mis-ventas"

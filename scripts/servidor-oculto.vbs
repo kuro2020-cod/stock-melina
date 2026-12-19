@@ -55,6 +55,7 @@ Call LogLine("Node: " & nodeExe)
 
 If PuertoEnUso(puerto) Then
   Call LogLine("OK: ya hay algo escuchando en el puerto " & puerto)
+  Call ArrancarTunel()
   WScript.Quit 0
 End If
 
@@ -77,6 +78,7 @@ sh.Run """" & batFile & """", 0, False
 WScript.Sleep 5000
 If PuertoEnUso(puerto) Then
   Call LogLine("OK: servidor escuchando en " & puerto)
+  Call ArrancarTunel()
 Else
   Call LogLine("AVISO: el puerto " & puerto & " sigue libre. Mira los errores en este mismo archivo (servidor.log).")
 End If
@@ -116,6 +118,17 @@ Function FindNode()
   If fso.FileExists(candidate) Then FindNode = candidate : Exit Function
   On Error GoTo 0
 End Function
+
+Sub ArrancarTunel()
+  Dim tunel
+  tunel = scriptDir & "\tunel-oculto.vbs"
+  If Not fso.FileExists(tunel) Then
+    Call LogLine("AVISO: no existe tunel-oculto.vbs")
+    Exit Sub
+  End If
+  Call LogLine("Arrancando tunel ngrok...")
+  sh.Run "wscript.exe """ & tunel & """", 0, False
+End Sub
 
 Function PuertoEnUso(p)
   Dim exec, out

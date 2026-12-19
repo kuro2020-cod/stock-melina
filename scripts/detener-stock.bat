@@ -8,4 +8,8 @@ powershell -NoProfile -Command ^
    if ($conns) { $conns | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; Write-Host 'Servidor detenido.' } ^
    else { Write-Host 'No habia servidor escuchando en el puerto 3001.' }"
 
+echo Cerrando tunel...
+taskkill /IM ngrok.exe /F >nul 2>&1
+echo Tunel detenido (si estaba corriendo).
+
 pause

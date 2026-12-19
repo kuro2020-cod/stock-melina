@@ -11,3 +11,12 @@ export function fechaLocalISO(d = new Date()) {
 }
 
 export const hoyLocalISO = fechaLocalISO
+
+export function sumarDiasISO(iso, dias) {
+  const raw = String(iso || '')
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!m) return null
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+  dt.setUTCDate(dt.getUTCDate() + Number(dias || 0))
+  return dt.toISOString().slice(0, 10)
+}
