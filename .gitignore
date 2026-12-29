@@ -13,3 +13,4 @@ scripts/tunel.log
 scripts/bin/
 .vscode/
 .idea/
+.vercel/
