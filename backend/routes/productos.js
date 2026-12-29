@@ -14,17 +14,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Vencidos y próximos a vencer (antes de rutas con :id)
-router.get('/vencimientos', async (req, res) => {
-  try {
-    const dias = req.query.dias;
-    const data = await Producto.getProximosVencimientos({ dias });
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
 // Productos con stock bajo (antes de rutas con :id)
 router.get('/stock/bajo', async (req, res) => {
   try {
@@ -66,7 +55,11 @@ router.get('/codigo/:codigo', async (req, res) => {
 // Obtener producto por ID
 router.get('/:id', async (req, res) => {
   try {
-    const producto = await Producto.getById(req.params.id);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(404).json({ error: 'Producto no encontrado' });
+    }
+    const producto = await Producto.getById(id);
     if (!producto) {
       return res.status(404).json({ error: 'Producto no encontrado' });
     }

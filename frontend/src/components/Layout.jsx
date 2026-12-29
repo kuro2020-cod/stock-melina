@@ -29,18 +29,12 @@ import {
   Sparkles,
   PackageOpen,
   ChevronDown,
-  Settings,
-  CalendarClock
+  Settings
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { fmtMoney, lineasTotalesCierre, lineasRubrosCierre, claseMontoNeto, datosAperturaCierre } from '../utils/cierreCajaDisplay'
 import ArqueoParcialModal from './ArqueoParcialModal'
-import ProductoModal from './ProductoModal'
-import NotificacionVencimientos, {
-  AvisoVencimientos,
-  useProximosVencimientos
-} from './NotificacionVencimientos'
 
 const Layout = ({ children }) => {
   const location = useLocation()
@@ -49,9 +43,6 @@ const Layout = ({ children }) => {
   const isAdmin = user?.rol === 'ADMIN'
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showArqueo, setShowArqueo] = useState(false)
-  const [productoVencimiento, setProductoVencimiento] = useState(null)
-  const { data: vencimientos, recargar: recargarVencimientos } = useProximosVencimientos()
-  const nVencimientos = Number(vencimientos?.cantidad || 0)
 
   const allMenuGroups = [
     {
@@ -84,7 +75,6 @@ const Layout = ({ children }) => {
         { path: '/carga-productos', icon: ScanBarcode, label: 'Carga de productos', adminOnly: false },
         { path: '/baja-productos', icon: PackageMinus, label: 'Baja de productos', adminOnly: true },
         { path: '/faltantes', icon: ClipboardList, label: 'Faltantes', adminOnly: false },
-        { path: '/vencimientos', icon: CalendarClock, label: 'Vencimientos', adminOnly: false },
         { path: '/incidencias', icon: AlertTriangle, label: 'Incidencias', adminOnly: true },
         { path: '/prestamos-envases', icon: PackageOpen, label: 'Préstamos envases', adminOnly: false }
       ]
@@ -194,7 +184,6 @@ const Layout = ({ children }) => {
             <PanelLeftOpen size={18} />
           </button>
           {renderThemeToggle()}
-          <NotificacionVencimientos data={vencimientos} onEditar={setProductoVencimiento} />
         </div>
       )}
 
@@ -206,7 +195,6 @@ const Layout = ({ children }) => {
         <div className="p-5 border-b border-white/10">
           <div className="flex items-center justify-between gap-2 mb-3">
             {renderThemeToggle()}
-            <NotificacionVencimientos data={vencimientos} onEditar={setProductoVencimiento} />
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
@@ -297,11 +285,6 @@ const Layout = ({ children }) => {
                         <Link key={item.path} to={item.path} className={navItemClass(isActive)}>
                           <Icon size={16} className="shrink-0 opacity-90" />
                           <span className="text-sm flex-1">{item.label}</span>
-                          {item.path === '/vencimientos' && nVencimientos > 0 && (
-                            <span className="ml-auto text-[10px] font-bold tabular-nums bg-amber-500 text-slate-900 px-1.5 py-0.5 rounded-full">
-                              {nVencimientos > 99 ? '99+' : nVencimientos}
-                            </span>
-                          )}
                         </Link>
                       )
                     })}
@@ -512,21 +495,11 @@ const Layout = ({ children }) => {
             cajaBloqueada ? 'pointer-events-none select-none opacity-40' : ''
           }`}
         >
-          {location.pathname !== '/vencimientos' && <AvisoVencimientos data={vencimientos} />}
           {children}
         </main>
       </div>
 
       <ArqueoParcialModal open={showArqueo} onClose={() => setShowArqueo(false)} />
-      {productoVencimiento && (
-        <ProductoModal
-          producto={productoVencimiento}
-          onClose={() => {
-            setProductoVencimiento(null)
-            recargarVencimientos()
-          }}
-        />
-      )}
     </div>
   )
 }

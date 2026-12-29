@@ -10,8 +10,6 @@ import {
 } from '../utils/unidades'
 import {
   productoNoControlaStock,
-  productoNoVerificaVencimiento,
-  fechaVencimientoISO,
   esNombreCafeMaquina
 } from '../utils/stockProducto'
 
@@ -63,9 +61,7 @@ const emptyForm = (codigo = '') => ({
   stock_minimo: 0,
   cantidad_ingreso: '',
   unidad_medida: 'unidad',
-  no_controla_stock: false,
-  no_verifica_vencimiento: false,
-  fecha_vencimiento: ''
+  no_controla_stock: false
 })
 
 const ProductoModal = ({
@@ -118,9 +114,7 @@ const ProductoModal = ({
         stock_minimo: producto.stock_minimo || 0,
         cantidad_ingreso: '',
         unidad_medida: producto.unidad_medida || 'unidad',
-        no_controla_stock: productoNoControlaStock(producto),
-        no_verifica_vencimiento: productoNoVerificaVencimiento(producto),
-        fecha_vencimiento: fechaVencimientoISO(producto.fecha_vencimiento)
+        no_controla_stock: productoNoControlaStock(producto)
       })
       setStockEnBaseDatos(null)
       setCodigoExisteEnBd(false)
@@ -172,8 +166,6 @@ const ProductoModal = ({
           precio_venta: precioParaForm(data.precio_venta),
           unidad_medida: data.unidad_medida || 'unidad',
           no_controla_stock: productoNoControlaStock(data),
-          no_verifica_vencimiento: productoNoVerificaVencimiento(data),
-          fecha_vencimiento: fechaVencimientoISO(data.fecha_vencimiento),
           ...(productoNoControlaStock(data)
             ? { stock_actual: 0, stock_minimo: 0, cantidad_ingreso: '' }
             : {})
@@ -212,12 +204,6 @@ const ProductoModal = ({
       alert('Escriba la unidad (ej. litro) o elija "Por pieza" / "Por peso — kg".')
       return
     }
-    const noVerificaVto = Boolean(formData.no_verifica_vencimiento)
-    const fechaVto = fechaVencimientoISO(formData.fecha_vencimiento)
-    if (!noVerificaVto && !fechaVto) {
-      alert('La fecha de vencimiento es obligatoria, o tildá «No verifica vencimiento».')
-      return
-    }
     setLoading(true)
     try {
       const precioCompra = precioANumero(formData.precio_compra)
@@ -230,8 +216,6 @@ const ProductoModal = ({
           precio_compra: precioCompra,
           precio_venta: precioVenta,
           no_controla_stock: noControla,
-          no_verifica_vencimiento: noVerificaVto,
-          fecha_vencimiento: noVerificaVto ? null : fechaVto,
           stock_actual: noControla ? 0 : Number(formData.stock_actual) || 0,
           stock_minimo: noControla ? 0 : Number(formData.stock_minimo) || 0
         })
@@ -246,8 +230,6 @@ const ProductoModal = ({
                 precio_compra: precioCompra,
                 precio_venta: precioVenta,
                 no_controla_stock: noControla,
-                no_verifica_vencimiento: noVerificaVto,
-                fecha_vencimiento: noVerificaVto ? null : fechaVto,
                 stock_actual: noControla ? 0 : cantidadIngresoANumero(cantidad_ingreso),
                 stock_minimo: 0
               }
@@ -256,8 +238,6 @@ const ProductoModal = ({
                 precio_compra: precioCompra,
                 precio_venta: precioVenta,
                 no_controla_stock: noControla,
-                no_verifica_vencimiento: noVerificaVto,
-                fecha_vencimiento: noVerificaVto ? null : fechaVto,
                 stock_actual: noControla ? 0 : Number(formData.stock_actual) || 0,
                 stock_minimo: noControla ? 0 : Number(formData.stock_minimo) || 0
               }
@@ -360,14 +340,6 @@ const ProductoModal = ({
 
   const handleChange = (e) => {
     const { name, value, checked } = e.target
-    if (name === 'no_verifica_vencimiento') {
-      setFormData((prev) => ({
-        ...prev,
-        no_verifica_vencimiento: checked,
-        ...(checked ? { fecha_vencimiento: '' } : {})
-      }))
-      return
-    }
     if (name === 'no_controla_stock') {
       setFormData((prev) => ({
         ...prev,
@@ -671,38 +643,6 @@ const ProductoModal = ({
               </div>
             </div>
           )}
-
-          {!formData.no_verifica_vencimiento && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Fecha de vencimiento <span className="text-red-600">*</span>
-              </label>
-              <input
-                type="date"
-                name="fecha_vencimiento"
-                required
-                value={formData.fecha_vencimiento || ''}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-              />
-            </div>
-          )}
-
-          <label className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-3 cursor-pointer dark:border-amber-500/40 dark:bg-amber-950/40">
-            <input
-              type="checkbox"
-              name="no_verifica_vencimiento"
-              checked={Boolean(formData.no_verifica_vencimiento)}
-              onChange={handleChange}
-              className="mt-0.5 rounded border-gray-300 text-amber-700 focus:ring-amber-500 dark:border-amber-400 dark:bg-slate-900"
-            />
-            <span className="text-sm text-gray-800 dark:text-amber-50">
-              <span className="font-medium text-amber-950 dark:text-amber-100">No verifica vencimiento</span>
-              <span className="block text-xs text-gray-600 mt-0.5 dark:text-amber-200/90">
-                Para productos sin fecha (ej. elaborados o no perecederos). Si no está tildado, la fecha es obligatoria.
-              </span>
-            </span>
-          </label>
 
           <label className="flex items-start gap-3 rounded-lg border border-violet-200 bg-violet-50/70 px-3 py-3 cursor-pointer dark:border-violet-500/40 dark:bg-violet-950/50">
             <input

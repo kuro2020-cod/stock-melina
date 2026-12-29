@@ -5,9 +5,7 @@ import ProductoModal from '../components/ProductoModal'
 import { esUnidadLitro, esVentaPorMedidaDecimal, UMBRAL_KG_SIN_MINIMO, UMBRAL_STOCK_SIN_MINIMO, fmtCantidadStock } from '../utils/unidades'
 import {
   productoNoControlaStock,
-  esProductoSistema,
-  fmtFechaVencimiento,
-  vencimientoVencido
+  esProductoSistema
 } from '../utils/stockProducto'
 
 /** Sin mínimo: unidades ≤2; kg/l ≤0.5 (alineado con backend) */
@@ -198,7 +196,6 @@ const Productos = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Stock</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Vencimiento</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Precio Compra</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Precio Venta</th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acciones</th>
@@ -240,17 +237,6 @@ const Productos = () => {
                           )}
                         </>
                       )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span
-                        className={
-                          vencimientoVencido(producto)
-                            ? 'font-semibold text-red-600'
-                            : 'text-gray-700'
-                        }
-                      >
-                        {fmtFechaVencimiento(producto)}
-                      </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-900">
                       ${Number(producto.precio_compra || 0).toLocaleString('es-ES', { minimumFractionDigits: 2 })}
