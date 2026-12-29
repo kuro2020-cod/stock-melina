@@ -55,8 +55,7 @@ export const productosAPI = {
   create: (data) => api.post('/productos', data),
   update: (id, data) => api.put(`/productos/${id}`, data),
   delete: (id) => api.delete(`/productos/${id}`),
-  getLowStock: () => api.get('/productos/stock/bajo'),
-  getVencimientos: (params) => api.get('/productos/vencimientos', { params })
+  getLowStock: () => api.get('/productos/stock/bajo')
 }
 
 export const categoriasAPI = {

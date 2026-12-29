@@ -16,40 +16,6 @@ export function productoNoControlaStock(p) {
   return v === true || v === 1 || v === '1' || v === 't' || v === 'true'
 }
 
-export function productoNoVerificaVencimiento(p) {
-  if (!p) return false
-  const v = p.no_verifica_vencimiento
-  return v === true || v === 1 || v === '1' || v === 't' || v === 'true'
-}
-
-export function fechaVencimientoISO(valor) {
-  if (!valor) return ''
-  const m = String(valor).match(/^(\d{4}-\d{2}-\d{2})/)
-  return m ? m[1] : ''
-}
-
-export function fmtFechaVencimiento(p) {
-  if (productoNoVerificaVencimiento(p)) return 'No verifica'
-  const iso = fechaVencimientoISO(p?.fecha_vencimiento)
-  if (!iso) return '—'
-  const [y, mo, d] = iso.split('-')
-  return `${d}/${mo}/${y}`
-}
-
-export function vencimientoVencido(p) {
-  if (productoNoVerificaVencimiento(p)) return false
-  const iso = fechaVencimientoISO(p?.fecha_vencimiento)
-  if (!iso) return false
-  const hoy = new Date()
-  const hoyIso = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Argentina/Buenos_Aires',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(hoy)
-  return iso < hoyIso
-}
-
 /** Tope práctico de cantidad en carrito cuando no hay control de stock. */
 export const MAX_CANTIDAD_SIN_STOCK = 9999
 

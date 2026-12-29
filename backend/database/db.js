@@ -246,6 +246,8 @@ const initDatabase = async () => {
       ALTER TABLE productos
       ADD COLUMN IF NOT EXISTS no_controla_stock BOOLEAN NOT NULL DEFAULT FALSE
     `);
+    // Columnas de vencimiento: se conservan en BD (datos históricos) pero la app ya no las usa.
+    // Solo se aseguran existentes y nullable para que inserts/updates sin esos campos no fallen.
     await query(`
       ALTER TABLE productos
       ADD COLUMN IF NOT EXISTS no_verifica_vencimiento BOOLEAN NOT NULL DEFAULT FALSE
@@ -254,12 +256,15 @@ const initDatabase = async () => {
       ALTER TABLE productos
       ADD COLUMN IF NOT EXISTS fecha_vencimiento DATE
     `);
-    await query(`
-      UPDATE productos
-      SET no_verifica_vencimiento = TRUE
-      WHERE fecha_vencimiento IS NULL
-        AND no_verifica_vencimiento = FALSE
-    `);
+    // Si en algún entorno fecha_vencimiento quedó NOT NULL, permitir NULL.
+    try {
+      await query(`
+        ALTER TABLE productos
+        ALTER COLUMN fecha_vencimiento DROP NOT NULL
+      `);
+    } catch {
+      // Columna ausente o ya nullable: no bloquear el arranque.
+    }
     await query(`
       UPDATE productos
       SET no_controla_stock = TRUE,
