@@ -18,5 +18,8 @@
       "path": "/api/cron/reporte-faltantes",
       "schedule": "0 1 * * *"
     }
+  ],
+  "regions": [
+    "gru1"
   ]
 }
